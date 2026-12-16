@@ -53,12 +53,14 @@ public class DisabledAppController: InternalAppControllerInterface, UpdatesInter
   private let stateMachine: UpdatesStateMachine
 
   private let initializationError: UpdatesError?
+  private let enableFatalErrorHeader: Bool
   private var launcher: AppLauncher?
 
   public let updatesDirectory: URL? = nil // internal for E2E test
 
-  required init(error: UpdatesError?) {
+  required init(error: UpdatesError?, enableFatalErrorHeader: Bool = true) {
     self.initializationError = error
+    self.enableFatalErrorHeader = enableFatalErrorHeader
     self.eventManager = QueueUpdatesEventManager(logger: self.logger)
     self.stateMachine = UpdatesStateMachine(
       logger: self.logger,
@@ -87,7 +89,12 @@ public class DisabledAppController: InternalAppControllerInterface, UpdatesInter
     }
 
     if let initializationError = self.initializationError {
-      ErrorRecovery.writeErrorOrExceptionToLog(initializationError, logger, message: .errorRecoveryStartupFailed)
+      ErrorRecovery.writeErrorOrExceptionToLog(
+        initializationError,
+        logger,
+        message: .errorRecoveryStartupFailed,
+        writeToFile: enableFatalErrorHeader
+      )
     }
   }
 

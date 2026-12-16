@@ -17,6 +17,7 @@ import {
   getUpdatesTimeout,
   getUpdateUrl,
   getUpdatesBsdiffPatchSupportEnabled,
+  getUpdatesFatalErrorHeaderEnabled,
   getUpdatesUseEmbeddedUpdate,
 } from '../utils/Updates';
 import { addWarningAndroid } from '../utils/warnings';
@@ -44,6 +45,7 @@ export enum Config {
   DISABLE_ANTI_BRICKING_MEASURES = 'expo.modules.updates.DISABLE_ANTI_BRICKING_MEASURES',
   BSDIFF_PATCH_SUPPORT = 'expo.modules.updates.ENABLE_BSDIFF_PATCH_SUPPORT',
   MAX_UPDATES_TO_KEEP = 'expo.modules.updates.EXPO_UPDATES_MAX_UPDATES_TO_KEEP',
+  ENABLE_FATAL_ERROR_HEADER = 'expo.modules.updates.ENABLE_FATAL_ERROR_HEADER',
 }
 
 // when making changes to this config plugin, ensure the same changes are also made in eas-cli and build-tools
@@ -222,6 +224,12 @@ export async function setUpdatesConfigAsync(
     );
   } else {
     removeMetaDataItemFromMainApplication(mainApplication, Config.MAX_UPDATES_TO_KEEP);
+  }
+
+  if (getUpdatesFatalErrorHeaderEnabled(config)) {
+    removeMetaDataItemFromMainApplication(mainApplication, Config.ENABLE_FATAL_ERROR_HEADER);
+  } else {
+    addMetaDataItemToMainApplication(mainApplication, Config.ENABLE_FATAL_ERROR_HEADER, 'false');
   }
 
   return await setVersionsConfigAsync(projectRoot, config, androidManifest);

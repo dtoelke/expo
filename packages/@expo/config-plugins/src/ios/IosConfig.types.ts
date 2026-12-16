@@ -54,5 +54,6 @@ export type ExpoPlist = {
   EXUpdatesDisableAntiBrickingMeasures?: boolean;
   EXUpdatesEnableBsdiffPatchSupport?: boolean;
   EXUpdatesExcludeFromBackup?: boolean;
+  EXUpdatesEnableFatalErrorHeader?: boolean;
   EXUpdatesMaxUpdatesToKeep?: number;
 };

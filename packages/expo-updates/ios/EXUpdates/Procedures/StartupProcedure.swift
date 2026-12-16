@@ -113,7 +113,12 @@ final class StartupProcedure: StateMachineProcedure, AppLoaderTaskDelegate, AppL
 
     delegate?.startupProcedureDidLaunch(self)
 
-    ErrorRecovery.writeErrorOrExceptionToLog(error, logger, message: .errorRecoveryStartupFailed)
+    ErrorRecovery.writeErrorOrExceptionToLog(
+      error,
+      logger,
+      message: .errorRecoveryStartupFailed,
+      writeToFile: config.enableFatalErrorHeader
+    )
   }
 
   // MARK: - AppLoaderTaskDelegate

@@ -263,3 +263,9 @@ export function getDisableAntiBrickingMeasures(
 export function getUpdatesExcludeFromBackup(config: Pick<ExpoConfigUpdates, 'updates'>): boolean {
   return config.updates?.excludeFromBackup ?? false;
 }
+
+export function getUpdatesFatalErrorHeaderEnabled(
+  config: Pick<ExpoConfigUpdates, 'updates'>
+): boolean {
+  return config.updates?.enableFatalErrorHeader ?? true;
+}

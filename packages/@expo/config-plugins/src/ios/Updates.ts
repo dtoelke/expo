@@ -17,6 +17,7 @@ import {
   getUpdatesTimeout,
   getUpdatesBsdiffPatchSupportEnabled,
   getUpdatesExcludeFromBackup,
+  getUpdatesFatalErrorHeaderEnabled,
   getUpdatesUseEmbeddedUpdate,
   getUpdateUrl,
 } from '../utils/Updates';
@@ -37,6 +38,7 @@ export enum Config {
   DISABLE_ANTI_BRICKING_MEASURES = 'EXUpdatesDisableAntiBrickingMeasures',
   ENABLE_BSDIFF_PATCH_SUPPORT = 'EXUpdatesEnableBsdiffPatchSupport',
   EXCLUDE_FROM_BACKUP = 'EXUpdatesExcludeFromBackup',
+  ENABLE_FATAL_ERROR_HEADER = 'EXUpdatesEnableFatalErrorHeader',
   MAX_UPDATES_TO_KEEP = 'EXUpdatesMaxUpdatesToKeep',
 }
 
@@ -149,6 +151,12 @@ export async function setUpdatesConfigAsync(
     newExpoPlist[Config.EXCLUDE_FROM_BACKUP] = true;
   } else {
     delete newExpoPlist[Config.EXCLUDE_FROM_BACKUP];
+  }
+
+  if (getUpdatesFatalErrorHeaderEnabled(config)) {
+    delete newExpoPlist[Config.ENABLE_FATAL_ERROR_HEADER];
+  } else {
+    newExpoPlist[Config.ENABLE_FATAL_ERROR_HEADER] = false;
   }
 
   newExpoPlist[Config.ENABLE_BSDIFF_PATCH_SUPPORT] = getUpdatesBsdiffPatchSupportEnabled(config);

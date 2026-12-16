@@ -443,6 +443,38 @@ class FileDownloaderTests {
     #expect(actual.value(forHTTPHeaderField: "expo-nsnull") == "null")
   }
 
+  // MARK: - fatal error header
+
+  @Test
+  func `sends the fatal error header only when it is enabled`() throws {
+    let updateUrl = try #require(URL(string: "https://u.expo.dev/00000000-0000-0000-0000-000000000000"))
+    let errorLogFile = UpdatesUtils.updatesApplicationDocumentsDirectory().appendingPathComponent("expo-error.log")
+
+    func manifestRequestAfterFatalError(extraConfig: [String: Any]) throws -> URLRequest {
+      // URLRequest does not keep a header value that has a line break, so the text is one line.
+      try Data("Fatal error: launch failed".utf8).write(to: errorLogFile, options: .atomic)
+      let config: [String: Any] = [
+        UpdatesConfig.EXUpdatesConfigUpdateUrlKey: updateUrl.absoluteString,
+        UpdatesConfig.EXUpdatesConfigRuntimeVersionKey: "1.0"
+      ]
+      let downloader = FileDownloader(
+        config: try UpdatesConfig.config(fromDictionary: config.merging(extraConfig) { _, new in new }),
+        logger: logger,
+        updatesDirectory: updatesDirectory,
+        database: db
+      )
+      return downloader.createManifestRequest(withURL: updateUrl, extraHeaders: nil)
+    }
+
+    let enabled = try manifestRequestAfterFatalError(extraConfig: [:])
+    #expect(enabled.value(forHTTPHeaderField: "Expo-Fatal-Error") == "Fatal error: launch failed")
+
+    let disabled = try manifestRequestAfterFatalError(extraConfig: ["EXUpdatesEnableFatalErrorHeader": false])
+    #expect(disabled.value(forHTTPHeaderField: "Expo-Fatal-Error") == nil)
+    // An error log that an earlier build wrote is deleted, not kept for a later request.
+    #expect(!FileManager.default.fileExists(atPath: errorLogFile.path))
+  }
+
   // MARK: - error response bodies
 
   private func makeDownloaderForErrorResponse(

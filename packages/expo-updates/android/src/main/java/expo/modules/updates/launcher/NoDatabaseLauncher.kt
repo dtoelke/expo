@@ -22,7 +22,8 @@ class NoDatabaseLauncher @JvmOverloads constructor(
   private val context: Context,
   private val logger: UpdatesLogger,
   fatalException: Exception? = null,
-  launcherScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  launcherScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+  enableFatalErrorHeader: Boolean = true
 ) : Launcher {
   override val bundleAssetName = EmbeddedLoader.BARE_BUNDLE_FILENAME
   override val launchedUpdate = null
@@ -62,7 +63,7 @@ class NoDatabaseLauncher @JvmOverloads constructor(
   }
 
   init {
-    if (fatalException != null) {
+    if (fatalException != null && enableFatalErrorHeader) {
       launcherScope.launch { writeErrorToLog(fatalException) }
     }
   }

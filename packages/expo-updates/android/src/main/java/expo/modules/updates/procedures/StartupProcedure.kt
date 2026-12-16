@@ -84,7 +84,7 @@ class StartupProcedure(
     object : LoaderTask.LoaderTaskCallback {
       override fun onFailure(e: Exception) {
         logger.error(UpdatesLogMessage.ErrorRecoveryStartupFailed, e, mapOf("error" to e.localizedMessageWithCauseLocalizedMessage()))
-        launcher = NoDatabaseLauncher(context, logger, e, procedureScope)
+        launcher = NoDatabaseLauncher(context, logger, e, procedureScope, updatesConfiguration.enableFatalErrorHeader)
         emergencyLaunchException = e
         notifyController()
       }

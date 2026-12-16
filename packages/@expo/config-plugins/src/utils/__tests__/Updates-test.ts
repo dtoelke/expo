@@ -17,6 +17,7 @@ import {
   getUpdatesTimeout,
   getUpdatesMaxUpdatesToKeep,
   getUpdatesExcludeFromBackup,
+  getUpdatesFatalErrorHeaderEnabled,
   getUpdatesUseEmbeddedUpdate,
   getUpdateUrl,
   FINGERPRINT_RUNTIME_VERSION_SENTINEL,
@@ -244,6 +245,24 @@ describe(getUpdatesExcludeFromBackup, () => {
 
   it('returns false if updates.excludeFromBackup is undefined', () => {
     expect(getUpdatesExcludeFromBackup({ updates: {} })).toBe(false);
+  });
+});
+
+describe(getUpdatesFatalErrorHeaderEnabled, () => {
+  it('returns false if updates.enableFatalErrorHeader is false', () => {
+    expect(getUpdatesFatalErrorHeaderEnabled({ updates: { enableFatalErrorHeader: false } })).toBe(
+      false
+    );
+  });
+
+  it('returns true if updates.enableFatalErrorHeader is true', () => {
+    expect(getUpdatesFatalErrorHeaderEnabled({ updates: { enableFatalErrorHeader: true } })).toBe(
+      true
+    );
+  });
+
+  it('returns true if updates.enableFatalErrorHeader is undefined', () => {
+    expect(getUpdatesFatalErrorHeaderEnabled({ updates: {} })).toBe(true);
   });
 });
 

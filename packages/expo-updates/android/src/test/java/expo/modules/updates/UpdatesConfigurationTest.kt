@@ -1,12 +1,16 @@
 package expo.modules.updates
 
+import android.content.Context
 import android.net.Uri
+import android.os.Bundle
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class UpdatesConfigurationTest {
@@ -104,6 +108,16 @@ class UpdatesConfigurationTest {
         requestHeadersOverride = requestHeadersOverride
       )
     ).isFalse()
+  }
+
+  @Test
+  fun `enableFatalErrorHeader is read from the manifest meta-data and defaults to true`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    Truth.assertThat(UpdatesConfiguration.getEnableFatalErrorHeader(context, null)).isTrue()
+
+    shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).applicationInfo!!.metaData =
+      Bundle().apply { putBoolean("expo.modules.updates.ENABLE_FATAL_ERROR_HEADER", false) }
+    Truth.assertThat(UpdatesConfiguration.getEnableFatalErrorHeader(context, null)).isFalse()
   }
 
   @Test

@@ -582,6 +582,34 @@ struct ErrorRecoveryTests {
   }
 
   @Test
+  func `error log is written only when the fatal error header is enabled`() throws {
+    let logger = UpdatesLogger()
+    // start with a clean slate
+    _ = ErrorRecovery.consumeErrorLog(logger: logger)
+
+    func errorLogAfterHandlingError(extraConfig: [String: Any]) throws -> String? {
+      let (testQueue, errorRecovery) = setUp()
+      let config: [String: Any] = [
+        UpdatesConfig.EXUpdatesConfigUpdateUrlKey: "https://example.com",
+        UpdatesConfig.EXUpdatesConfigRuntimeVersionKey: "1"
+      ]
+      let mockDelegate = MockErrorRecoveryDelegate(
+        config: try UpdatesConfig.config(fromDictionary: config.merging(extraConfig) { _, new in new }),
+        relaunchCompletionParams: (nil, true)
+      )
+      mockDelegate.remoteLoadStatus = .NewUpdateLoaded
+      errorRecovery.delegate = mockDelegate
+
+      errorRecovery.handle(error: NSError(domain: "TestDomain", code: 47))
+      testQueue.flush()
+      return ErrorRecovery.consumeErrorLog(logger: logger)
+    }
+
+    #expect(try errorLogAfterHandlingError(extraConfig: [:])?.contains("TestDomain") == true)
+    #expect(try errorLogAfterHandlingError(extraConfig: ["EXUpdatesEnableFatalErrorHeader": false]) == nil)
+  }
+
+  @Test
   func `error log entry uses the given key`() async throws {
     let category = "expo-updates-tests-\(UUID().uuidString)"
     let logger = UpdatesLogger(category: category)

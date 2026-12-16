@@ -49,6 +49,7 @@ data class UpdatesConfiguration(
   val enableBsdiffPatchSupport: Boolean,
   val disableAntiBrickingMeasures: Boolean,
   val maxUpdatesToKeep: Int = UPDATES_CONFIGURATION_MAX_UPDATES_TO_KEEP_DEFAULT_VALUE,
+  val enableFatalErrorHeader: Boolean = true,
   val hasUpdatesOverride: Boolean,
 
   private val cachedOverrideMap: Map<String, Any>?
@@ -143,6 +144,7 @@ data class UpdatesConfiguration(
       ?: true,
     disableAntiBrickingMeasures = getDisableAntiBrickingMeasures(context, overrideMap),
     maxUpdatesToKeep = getMaxUpdatesToKeep(context, overrideMap),
+    enableFatalErrorHeader = getEnableFatalErrorHeader(context, overrideMap),
     hasUpdatesOverride = configOverride != null
   )
 
@@ -175,6 +177,7 @@ data class UpdatesConfiguration(
     const val UPDATES_CONFIGURATION_DISABLE_ANTI_BRICKING_MEASURES = "disableAntiBrickingMeasures"
     const val UPDATES_CONFIGURATION_ENABLE_BSDIFF_PATCH_SUPPORT = "enableBsdiffPatchSupport"
     const val UPDATES_CONFIGURATION_MAX_UPDATES_TO_KEEP_KEY = "maxUpdatesToKeep"
+    const val UPDATES_CONFIGURATION_ENABLE_FATAL_ERROR_HEADER = "enableFatalErrorHeader"
 
     const val UPDATES_CONFIGURATION_CODE_SIGNING_CERTIFICATE = "codeSigningCertificate"
     const val UPDATES_CONFIGURATION_CODE_SIGNING_METADATA = "codeSigningMetadata"
@@ -196,6 +199,15 @@ data class UpdatesConfiguration(
       return overrideMap?.readValueCheckingType<Int>(UPDATES_CONFIGURATION_MAX_UPDATES_TO_KEEP_KEY)
         ?: context?.getMetadataValue("expo.modules.updates.EXPO_UPDATES_MAX_UPDATES_TO_KEEP")
         ?: UPDATES_CONFIGURATION_MAX_UPDATES_TO_KEEP_DEFAULT_VALUE
+    }
+
+    /**
+     * Not private, because updates can fail to start before a configuration exists.
+     */
+    internal fun getEnableFatalErrorHeader(context: Context?, overrideMap: Map<String, Any>?): Boolean {
+      return overrideMap?.readValueCheckingType<Boolean>(UPDATES_CONFIGURATION_ENABLE_FATAL_ERROR_HEADER)
+        ?: context?.getMetadataValue("expo.modules.updates.ENABLE_FATAL_ERROR_HEADER")
+        ?: true
     }
 
     private fun getHasEmbeddedUpdate(

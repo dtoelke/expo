@@ -32,6 +32,7 @@ struct UpdatesConfigTests {
     #expect(config.hasEmbeddedUpdate == true)
     #expect(config.excludeFromBackup == false)
     #expect(config.maxUpdatesToKeep == 2)
+    #expect(config.enableFatalErrorHeader == true)
   }
 
   @Test
@@ -48,6 +49,7 @@ struct UpdatesConfigTests {
       UpdatesConfig.EXUpdatesConfigRequestHeadersKey: ["Foo": "Bar"],
       UpdatesConfig.EXUpdatesConfigEnableBsdiffPatchSupportKey: false,
       UpdatesConfig.EXUpdatesConfigExcludeFromBackupKey: true,
+      UpdatesConfig.EXUpdatesConfigEnableFatalErrorHeaderKey: false,
       UpdatesConfig.EXUpdatesConfigMaxUpdatesToKeepKey: 5,
     ]
 
@@ -70,6 +72,7 @@ struct UpdatesConfigTests {
     #expect(config.hasEmbeddedUpdate == true)
     #expect(config.excludeFromBackup == true)
     #expect(config.maxUpdatesToKeep == 5)
+    #expect(config.enableFatalErrorHeader == false)
   }
 
   @Test

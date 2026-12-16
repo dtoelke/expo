@@ -75,6 +75,29 @@ class FileDownloaderTest {
   }
 
   @Test
+  fun testFatalErrorHeader_SentOnlyWhenEnabled() {
+    val filesDirectory = temporaryFolder.newFolder()
+    val errorLogFile = File(filesDirectory, "expo-error.log")
+    val configMap = mapOf<String, Any>(
+      "updateUrl" to Uri.parse("https://u.expo.dev/00000000-0000-0000-0000-000000000000"),
+      "runtimeVersion" to "1.0"
+    )
+    fun createRequestAfterFatalError(config: UpdatesConfiguration): Request {
+      errorLogFile.writeText("java.lang.Exception: launch failed")
+      val fileDownloader = FileDownloader(filesDirectory, "test-eas-client-id", config, logger, database)
+      return fileDownloader.createRequestForRemoteUpdate(null, config, logger)
+    }
+
+    val enabled = createRequestAfterFatalError(UpdatesConfiguration(null, configMap))
+    Assert.assertEquals("java.lang.Exception: launch failed", enabled.header("Expo-Fatal-Error"))
+
+    val disabled = createRequestAfterFatalError(UpdatesConfiguration(null, configMap + ("enableFatalErrorHeader" to false)))
+    Assert.assertNull(disabled.header("Expo-Fatal-Error"))
+    // An error log that an earlier build wrote is deleted, not kept for a later request.
+    Assert.assertFalse(errorLogFile.exists())
+  }
+
+  @Test
   @Throws(JSONException::class)
   fun testExtraHeaders_ObjectTypes() {
     val configMap = mapOf<String, Any>(

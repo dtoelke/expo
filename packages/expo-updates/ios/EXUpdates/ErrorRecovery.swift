@@ -129,12 +129,22 @@ public final class ErrorRecovery: NSObject {
 
   public func handle(error: NSError) {
     startPipeline(withEncounteredError: error)
-    ErrorRecovery.writeErrorOrExceptionToLog(error, logger, dispatchQueue: errorRecoveryQueue)
+    ErrorRecovery.writeErrorOrExceptionToLog(
+      error,
+      logger,
+      writeToFile: delegate?.config.enableFatalErrorHeader ?? true,
+      dispatchQueue: errorRecoveryQueue
+    )
   }
 
   public func handle(exception: NSException) {
     startPipeline(withEncounteredError: exception)
-    ErrorRecovery.writeErrorOrExceptionToLog(exception, logger, dispatchQueue: errorRecoveryQueue)
+    ErrorRecovery.writeErrorOrExceptionToLog(
+      exception,
+      logger,
+      writeToFile: delegate?.config.enableFatalErrorHeader ?? true,
+      dispatchQueue: errorRecoveryQueue
+    )
   }
 
   public func notify(newRemoteLoadStatus newStatus: RemoteLoadStatus) {
@@ -368,14 +378,26 @@ public final class ErrorRecovery: NSObject {
     return String(data: data, encoding: .utf8)
   }
 
-  public static func writeErrorOrExceptionToLog(_ errorOrException: Any, _ logger: UpdatesLogger, dispatchQueue: DispatchQueue = DispatchQueue.global()) {
-    writeErrorOrExceptionToLog(errorOrException, logger, message: .errorRecoveryJsException, dispatchQueue: dispatchQueue)
+  public static func writeErrorOrExceptionToLog(
+    _ errorOrException: Any,
+    _ logger: UpdatesLogger,
+    writeToFile: Bool = true,
+    dispatchQueue: DispatchQueue = DispatchQueue.global()
+  ) {
+    writeErrorOrExceptionToLog(
+      errorOrException,
+      logger,
+      message: .errorRecoveryJsException,
+      writeToFile: writeToFile,
+      dispatchQueue: dispatchQueue
+    )
   }
 
   internal static func writeErrorOrExceptionToLog(
     _ errorOrException: Any,
     _ logger: UpdatesLogger,
     message: UpdatesLogMessage,
+    writeToFile: Bool = true,
     dispatchQueue: DispatchQueue = DispatchQueue.global()
   ) {
     dispatchQueue.async {
@@ -391,6 +413,9 @@ public final class ErrorRecovery: NSObject {
       }
 
       logger.error(message, values: ["error": serializedError])
+      guard writeToFile else {
+        return
+      }
       let data = serializedError.data(using: .utf8)!
       let errorLogFile = ErrorRecovery.errorLogFile()
       if FileManager.default.fileExists(atPath: errorLogFile.path) {

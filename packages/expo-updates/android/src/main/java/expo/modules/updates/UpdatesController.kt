@@ -53,7 +53,11 @@ object UpdatesController {
       UpdatesUtils.getOrCreateUpdatesDirectory(context)
     } catch (e: Exception) {
       logger.error(UpdatesLogMessage.ControllerInitializationFailed, e)
-      singletonInstance = DisabledUpdatesController(context, e)
+      singletonInstance = DisabledUpdatesController(
+        context,
+        e,
+        overrideConfiguration?.enableFatalErrorHeader ?: UpdatesConfiguration.getEnableFatalErrorHeader(context, null)
+      )
       return
     }
 

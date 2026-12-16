@@ -47,7 +47,8 @@ import kotlin.time.toDuration
  */
 class DisabledUpdatesController(
   private val context: Context,
-  private val fatalException: Exception?
+  private val fatalException: Exception?,
+  private val enableFatalErrorHeader: Boolean = true
 ) : IUpdatesController, UpdatesInterface {
   /** Keep the activity for [RecreateReactContextProcedure] to relaunch the app. */
   private var weakActivity: WeakReference<Activity>? = null
@@ -113,7 +114,7 @@ class DisabledUpdatesController(
     isStarted = true
     startupStartTimeMillis = System.currentTimeMillis()
 
-    launcher = NoDatabaseLauncher(context, logger, fatalException, controllerScope)
+    launcher = NoDatabaseLauncher(context, logger, fatalException, controllerScope, enableFatalErrorHeader)
 
     startupEndTimeMillis = System.currentTimeMillis()
     notifyController()

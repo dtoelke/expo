@@ -107,6 +107,7 @@ public final class UpdatesConfig: NSObject {
   public static let EXUpdatesConfigEnableBsdiffPatchSupportKey = "EXUpdatesEnableBsdiffPatchSupport"
   public static let EXUpdatesConfigExcludeFromBackupKey = "EXUpdatesExcludeFromBackup"
   public static let EXUpdatesConfigMaxUpdatesToKeepKey = "EXUpdatesMaxUpdatesToKeep"
+  public static let EXUpdatesConfigEnableFatalErrorHeaderKey = "EXUpdatesEnableFatalErrorHeader"
 
   public static let EXUpdatesConfigCheckOnLaunchValueAlways = "ALWAYS"
   public static let EXUpdatesConfigCheckOnLaunchValueWifiOnly = "WIFI_ONLY"
@@ -132,6 +133,7 @@ public final class UpdatesConfig: NSObject {
   public let disableAntiBrickingMeasures: Bool
   public let excludeFromBackup: Bool
   public let maxUpdatesToKeep: Int
+  public let enableFatalErrorHeader: Bool
   public let hasUpdatesOverride: Bool
 
   private let cachedConfigDictionary: [String: Any]
@@ -154,6 +156,7 @@ public final class UpdatesConfig: NSObject {
     disableAntiBrickingMeasures: Bool,
     excludeFromBackup: Bool,
     maxUpdatesToKeep: Int,
+    enableFatalErrorHeader: Bool,
     hasUpdatesOverride: Bool
   ) {
     self.cachedConfigDictionary = cachedConfigDictionary
@@ -173,6 +176,7 @@ public final class UpdatesConfig: NSObject {
     self.disableAntiBrickingMeasures = disableAntiBrickingMeasures
     self.excludeFromBackup = excludeFromBackup
     self.maxUpdatesToKeep = maxUpdatesToKeep
+    self.enableFatalErrorHeader = enableFatalErrorHeader
     self.hasUpdatesOverride = hasUpdatesOverride
   }
 
@@ -354,6 +358,7 @@ public final class UpdatesConfig: NSObject {
       disableAntiBrickingMeasures: getDisableAntiBrickingMeasures(fromDictionary: config),
       excludeFromBackup: config.optionalValue(forKey: EXUpdatesConfigExcludeFromBackupKey) ?? false,
       maxUpdatesToKeep: maxUpdatesToKeep,
+      enableFatalErrorHeader: config.optionalValue(forKey: EXUpdatesConfigEnableFatalErrorHeaderKey) ?? true,
       hasUpdatesOverride: configOverride != nil
     )
   }

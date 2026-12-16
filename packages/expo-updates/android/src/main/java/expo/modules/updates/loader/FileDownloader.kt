@@ -1025,7 +1025,7 @@ class FileDownloader(
       }
       .apply {
         val previousFatalError = NoDatabaseLauncher.consumeErrorLog(filesDirectory, logger)
-        if (previousFatalError != null) {
+        if (previousFatalError != null && configuration.enableFatalErrorHeader) {
           // some servers can have max length restrictions for headers,
           // so we restrict the length of the string to 1024 characters --
           // this should satisfy the requirements of most servers

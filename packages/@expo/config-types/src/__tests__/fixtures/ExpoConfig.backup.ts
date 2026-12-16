@@ -185,6 +185,10 @@ export interface ExpoConfig {
      */
     excludeFromBackup?: boolean;
     /**
+     * Whether to send the text of the last launch error to the update server in the `Expo-Fatal-Error` request header. Defaults to true. If set to false, expo-updates does not send the header and does not write the error text to the `expo-error.log` file on the device.
+     */
+    enableFatalErrorHeader?: boolean;
+    /**
      * Number of updates to keep, including the one currently running. For example, 3 keeps the running update and up to two older updates. Updates that match the manifest filters take priority, with the newest updates kept first. Defaults to 2. This value controls how many older updates to keep alongside the running update. Cleanup leaves updates from other scopes and updates with the same or a newer commit time than the running update untouched, so the cache can contain more updates than this value.
      */
     maxUpdatesToKeep?: number;

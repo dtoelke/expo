@@ -282,7 +282,7 @@ public class AppController: NSObject {
       } catch {
         let cause = UpdatesError.appControllerInitializationError(cause: error)
         logger.error(.controllerInitializationFailed, cause: error)
-        _sharedInstance = DisabledAppController(error: cause)
+        _sharedInstance = DisabledAppController(error: cause, enableFatalErrorHeader: config.enableFatalErrorHeader)
         UpdatesControllerRegistry.sharedInstance.controller = _sharedInstance as? (any UpdatesInterface)
         return
       }

@@ -92,6 +92,32 @@ describe('iOS Updates config', () => {
     );
     expect(omitted).not.toHaveProperty('EXUpdatesExcludeFromBackup');
   });
+
+  it('writes EXUpdatesEnableFatalErrorHeader only when updates.enableFatalErrorHeader is false', async () => {
+    const disabled = await Updates.setUpdatesConfigAsync(
+      '/app',
+      {
+        runtimeVersion: '1.0.0',
+        slug: 'my-app',
+        updates: { url: 'https://u.expo.dev/x', enableFatalErrorHeader: false },
+      },
+      {} as any,
+      '0.11.0'
+    );
+    expect(disabled).toMatchObject({ EXUpdatesEnableFatalErrorHeader: false });
+
+    const omitted = await Updates.setUpdatesConfigAsync(
+      '/app',
+      {
+        runtimeVersion: '1.0.0',
+        slug: 'my-app',
+        updates: { url: 'https://u.expo.dev/x' },
+      },
+      disabled,
+      '0.11.0'
+    );
+    expect(omitted).not.toHaveProperty('EXUpdatesEnableFatalErrorHeader');
+  });
 });
 
 it('removes a stale retention setting when the option is omitted', async () => {

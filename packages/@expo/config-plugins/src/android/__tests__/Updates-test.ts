@@ -264,6 +264,33 @@ describe('Android Updates config', () => {
   });
 });
 
+it('writes ENABLE_FATAL_ERROR_HEADER only when updates.enableFatalErrorHeader is false', async () => {
+  const config = {
+    slug: 'my-app',
+    runtimeVersion: '1.0.0',
+    updates: { url: 'https://u.expo.dev/x', enableFatalErrorHeader: false },
+  };
+  const fatalErrorHeaderItems = (androidManifest: AndroidManifest) =>
+    getMainApplication(androidManifest)!['meta-data']?.filter(
+      (item) => item.$['android:name'] === 'expo.modules.updates.ENABLE_FATAL_ERROR_HEADER'
+    );
+
+  const disabled = await Updates.setUpdatesConfigAsync(
+    '/app',
+    config,
+    await getFixtureManifestAsync()
+  );
+  expect(fatalErrorHeaderItems(disabled)).toHaveLength(1);
+  expect(fatalErrorHeaderItems(disabled)![0]!.$['android:value']).toBe('false');
+
+  const omitted = await Updates.setUpdatesConfigAsync(
+    '/app',
+    { ...config, updates: { url: config.updates.url } },
+    disabled
+  );
+  expect(fatalErrorHeaderItems(omitted)).toEqual([]);
+});
+
 it('removes a stale retention setting when the option is omitted', async () => {
   const config = {
     slug: 'my-app',
